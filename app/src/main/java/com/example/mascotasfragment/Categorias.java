@@ -8,28 +8,38 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 
-import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-public class Categorias extends Fragment {
+import java.util.ArrayList;
 
-   public interface OnDataSelectedListener {
+public class Categorias extends Fragment {
+   public static ArrayList <String> listaCategorias= new ArrayList<>();
+
+
+   //es la interfaz que envía la categoría seleccionada
+    public interface OnDataSelectedListener {
        void OnDataSelectedCategorias(String data);
    }
 
    private OnDataSelectedListener listener;
 
+    //es la referencia visual al spinner
    Spinner spcategorias;
 
+   //es el momento en que el Fragment se engancha con MainActivity, y
+    //verifica si ambos pueden comunicarse con ese aviso antes de empezar a trabaajr
     @Override
     public void onAttach(Context context) {
         super.onAttach(context);
@@ -60,13 +70,53 @@ public class Categorias extends Fragment {
         //Conexion a intertet se repite en Categorias, ProductoDetalle, Productos, por eso
         //es mejor crear una interfaz
 
-        RequestQueue queue = Volley.newRequestQueue(view.getContext());
 
         JsonArrayRequest peticion = new JsonArrayRequest(
                 "https://abarral.colexio-karbo.com/2025-27/tiendamascotas/tienda_mascotas.php",
                 new Response.Listener<JSONArray>() {
                     @Override
+                    //aquí cojo las categorías de mi array
                     public void onResponse(JSONArray jsonArray) {
+
+                        //creo un arraylist vacío
+                        listaCategorias= new ArrayList<>();
+
+
+                        //lo recorro y voy añadiendo las categorías
+                        for (int i = 0; i < jsonArray.length(); i++) {
+
+                            JSONObject categoria = null;
+                            try {
+                                categoria = jsonArray.getJSONObject(i);
+                                listaCategorias.add(categoria.getString("categoria"));
+                            } catch (JSONException e) {
+                                e.getLocalizedMessage();
+                            }
+                        }
+
+                        //El array adapter coge esa lista listaCategorias y la muestra
+                        //en el espiner
+                        ArrayAdapter<String> adaptador = new ArrayAdapter<>(
+                                getContext(),
+                                android.R.layout.simple_spinner_item,
+                                listaCategorias
+                        );
+
+                        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_item);
+                        spcategorias.setAdapter(adaptador);
+
+
+                        //ahroa que ya tenemos las categorias cargadas, que se pulse una y se guarde
+                        spcategorias.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                            @Override
+                            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+
+                                if ((listener != null) && (position >= 0) && position < listaCategorias.size()){
+                                    String categoriaElegida = listaCategorias.get(position);
+                                    listener.OnDataSelectedCategorias(categoriaElegida);
+                                }
+                            }
+                        });
 
                     }
                 },
@@ -77,7 +127,7 @@ public class Categorias extends Fragment {
                     }
                 }
         );
-        queue.add(peticion);
+        ConexionInternet.queue.add(peticion);
 
 
 
