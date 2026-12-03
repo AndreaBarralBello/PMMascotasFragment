@@ -3,8 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="20dp"
+    android:background="#E7CFCF"
     android:orientation="horizontal"
-    android:paddingBottom="10dp">
+    android:paddingTop="20dp"
+    android:paddingBottom="20dp">
 
     <ImageView
         android:id="@+id/imProducto"
@@ -14,7 +16,7 @@
 
     <TextView
         android:id="@+id/tvNombre"
-        android:layout_width="wrap_content"
+        android:layout_width="194dp"
         android:layout_height="53dp"
         android:layout_weight="1"
         android:text="TextView" />

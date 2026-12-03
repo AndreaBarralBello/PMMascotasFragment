@@ -1,7 +1,9 @@
 package com.example.mascotasfragment;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,6 +19,7 @@ import androidx.fragment.app.Fragment;
 
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.ImageRequest;
 import com.android.volley.toolbox.JsonArrayRequest;
 
 import org.json.JSONArray;
@@ -119,15 +122,42 @@ public class Productos extends Fragment {
 
         String nombre = producto.optString("nombre", "Sin nombre");
         String descripcion = producto.optString("descripcion", "");
+        String idProducto = producto.optString("Aid", "");
+
+        // URL construida limpiamente concatenando la variable idProducto
+        String urlImagen = "https://abarral.colexio-karbo.com/2025-27/tiendamascotas/imagenes/" + idProducto + ".jpg";
 
         tvNombre.setText(nombre);
         tvDescripcion.setText(descripcion);
+
+        ImageRequest imageRequest = new ImageRequest(
+                urlImagen,
+                new Response.Listener<Bitmap>() {
+                    @Override
+                    public void onResponse(Bitmap bitmap) {
+                        imProducto.setImageBitmap(bitmap);
+                    }
+                },
+                0,
+                0,
+                ImageView.ScaleType.CENTER_CROP,
+                Bitmap.Config.RGB_565,
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("TIENDA", "Error imagen (" + urlImagen + "): " + error.toString());
+                    }
+                }
+        );
+
+        // Añadimos la petición a la cola de Volley para descargar la foto
+        ConexionInternet.queue.add(imageRequest);
 
         fila.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (listener != null) {
-                    listener.OnDataSelectedProductos(nombre);
+                    listener.OnDataSelectedProductos(urlImagen);
                 }
             }
         });

@@ -4,22 +4,16 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#F4CACA"
     android:orientation="vertical"
-    tools:context=".Productos" >
+    tools:context=".Productos">
 
     <ImageView
         android:id="@+id/imProducto"
         android:layout_width="match_parent"
         android:layout_height="458dp"
+        android:paddingTop="50dp"
         android:src="@android:drawable/btn_dialog" />
-
-    <EditText
-        android:id="@+id/txtDesProducto"
-        android:layout_width="match_parent"
-        android:layout_height="188dp"
-        android:ems="10"
-        android:gravity="start|top"
-        android:inputType="textMultiLine" />
 
     <Button
         android:id="@+id/btnVolver"

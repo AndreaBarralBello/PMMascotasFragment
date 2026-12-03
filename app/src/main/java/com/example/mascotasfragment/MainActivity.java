@@ -8,11 +8,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.Volley;
 
 public class MainActivity extends AppCompatActivity implements ProductoDetalle.OnDataSelectedListener,
-Categorias.OnDataSelectedListener, Productos.OnDataSelectedListener{
+        Categorias.OnDataSelectedListener, Productos.OnDataSelectedListener {
+
+    // 1. Variable para recordar qué categoría estaba viendo el usuario
+    private String categoriaActual = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,38 +27,52 @@ Categorias.OnDataSelectedListener, Productos.OnDataSelectedListener{
             return insets;
         });
 
-
-
-
-       ConexionInternet.queue = Volley.newRequestQueue(this);
+        ConexionInternet.queue = Volley.newRequestQueue(this);
     }
-
 
     @Override
     public void OnDataSelectedCategorias(String categoriaElegida) {
-        //Creo el objeto fragmentoProductos
+        // 2. Guardamos la categoría elegida antes de abrir Productos
+        categoriaActual = categoriaElegida;
+
         Productos fragmentoProductos = new Productos();
 
-        //Le paso a la clase Productos la información
         Bundle bundle = new Bundle();
         bundle.putString("categoria", categoriaElegida);
         fragmentoProductos.setArguments(bundle);
 
-        //Mostramos en pantalla la categoría seleccionada
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragmentContainerView2, fragmentoProductos)
                 .commit();
     }
 
-
     @Override
     public void OnDataSelectedProductoDetalle(String data) {
+        // 3. Al volver, le pasamos 'categoriaActual' (en lugar de 'data')
+        Productos fragmentoProductos = new Productos();
 
+        Bundle bundle = new Bundle();
+        bundle.putString("categoria", categoriaActual);
+        fragmentoProductos.setArguments(bundle);
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragmentContainerView2, fragmentoProductos)
+                .commit();
     }
 
     @Override
-    public void OnDataSelectedProductos(String data) {
+    public void OnDataSelectedProductos(String url) {
+        ProductoDetalle fragmentoProductoDetalle = new ProductoDetalle();
 
+        Bundle bundle = new Bundle();
+        bundle.putString("url_imagen", url);
+        fragmentoProductoDetalle.setArguments(bundle);
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragmentContainerView2, fragmentoProductoDetalle)
+                .commit();
     }
 }
