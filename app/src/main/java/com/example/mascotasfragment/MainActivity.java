@@ -33,10 +33,20 @@ Categorias.OnDataSelectedListener, Productos.OnDataSelectedListener{
 
 
     @Override
-    public void OnDataSelectedCategorias(String data) {
-        //data ya es la categoría elegida en el spinner
-    Productos fragmentoProductos = new Productos();
+    public void OnDataSelectedCategorias(String categoriaElegida) {
+        //Creo el objeto fragmentoProductos
+        Productos fragmentoProductos = new Productos();
 
+        //Le paso a la clase Productos la información
+        Bundle bundle = new Bundle();
+        bundle.putString("categoria", categoriaElegida);
+        fragmentoProductos.setArguments(bundle);
+
+        //Mostramos en pantalla la categoría seleccionada
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragmentContainerView2, fragmentoProductos)
+                .commit();
     }
 
 

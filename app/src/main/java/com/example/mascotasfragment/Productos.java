@@ -2,30 +2,36 @@ package com.example.mascotasfragment;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class Productos extends Fragment {
 
-    //Cualquier clase que quiera escuchar lo que pase en Productos tiene que
-    //comprometerse a tener el método OnDataSelectedListener
     public interface OnDataSelectedListener {
         void OnDataSelectedProductos(String data);
     }
 
     private String categoriaSeleccionada;
-    //es la referencia al objeto listener que va a escuchar los eventos de este fragmento
-    //que es la MainActivity, para luego ponder enviar como parámetro la categoría elegida
     private OnDataSelectedListener listener;
-
-
+    private LinearLayout contenedorLista;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -38,12 +44,100 @@ public class Productos extends Fragment {
     }
 
     @Override
-    public void onCreate (@Nullable Bundle savedInstanceState){
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null){
+        if (getArguments() != null) {
             categoriaSeleccionada = getArguments().getString("categoria");
         }
     }
 
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_productos, container, false);
+    }
 
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        contenedorLista = view.findViewById(R.id.contenedorListaProductos);
+        cargarProductos();
+    }
+
+    private void cargarProductos() {
+        if (categoriaSeleccionada == null) {
+            return;
+        }
+
+        String url = "https://abarral.colexio-karbo.com/2025-27/tiendamascotas/tienda_mascotas.php";
+
+        JsonArrayRequest peticion = new JsonArrayRequest(
+                url,
+                new Response.Listener<JSONArray>() {
+                    @Override
+                    public void onResponse(JSONArray jsonArray) {
+                        contenedorLista.removeAllViews();
+
+                        for (int i = 0; i < jsonArray.length(); i++) {
+                            try {
+                                JSONObject producto = jsonArray.getJSONObject(i);
+
+                                if (producto.has("categoria") &&
+                                        producto.getString("categoria").equalsIgnoreCase(categoriaSeleccionada)) {
+                                    inflarProducto(producto);
+                                }
+                            } catch (JSONException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        if (getContext() != null) {
+                            Toast.makeText(getContext(), "Error al cargar productos", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                }
+        );
+
+        ConexionInternet.queue.add(peticion);
+    }
+
+    private void inflarProducto(JSONObject producto) {
+        if (getContext() == null) {
+            return;
+        }
+
+        View fila = LayoutInflater.from(getContext())
+                .inflate(R.layout.item_productos, contenedorLista, false);
+
+        ImageView imProducto = fila.findViewById(R.id.imProducto);
+        TextView tvNombre = fila.findViewById(R.id.tvNombre);
+        EditText tvDescripcion = fila.findViewById(R.id.tvDescripcion);
+
+        String nombre = producto.optString("nombre", "Sin nombre");
+        String descripcion = producto.optString("descripcion", "");
+
+        tvNombre.setText(nombre);
+        tvDescripcion.setText(descripcion);
+
+        fila.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (listener != null) {
+                    listener.OnDataSelectedProductos(nombre);
+                }
+            }
+        });
+
+        contenedorLista.addView(fila);
+    }
+
+    @Override
+    public void onDetach() {
+        super.onDetach();
+        listener = null;
+    }
 }

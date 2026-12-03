@@ -107,14 +107,19 @@ public class Categorias extends Fragment {
 
 
                         //ahroa que ya tenemos las categorias cargadas, que se pulse una y se guarde
-                        spcategorias.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                        spcategorias.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                             @Override
-                            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
 
                                 if ((listener != null) && (position >= 0) && position < listaCategorias.size()){
                                     String categoriaElegida = listaCategorias.get(position);
                                     listener.OnDataSelectedCategorias(categoriaElegida);
                                 }
+                            }
+
+                            @Override
+                            public void onNothingSelected(AdapterView<?> parent) {
+
                             }
                         });
 
